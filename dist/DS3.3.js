@@ -618,6 +618,8 @@ DaveShade.WebGLModule = class extends DaveShade.Module {
 
         //Check uniform info and set appropriately
         const uniformInfo = SHADER.UNIFORMS[UNIFORM];
+        if (!uniformInfo) return;
+        
         const isArray = Array.isArray(uniformInfo);
         if (isArray && Array.isArray(VALUE)) {
             if (!NO_SET_PROGRAM) this.useProgram(SHADER.PROGRAM);
