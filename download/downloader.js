@@ -7,7 +7,7 @@
 
     //For downloading the actual dev file
     async function downloadDevFile(settings) {
-        let script = await (await fetch(`../dist/DS3.2.js`)).text();
+        let script = await (await fetch(`../dist/DS3.3.js`)).text();
 
         for (let key in settings) {
             if (settings[key]) {
