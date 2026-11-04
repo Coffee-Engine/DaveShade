@@ -134,6 +134,14 @@ DaveShade.Matrix3 = class {
         );
     }
 
+    skew(x, y) {
+        return this.multiply(new DaveShade.Matrix3(
+            1, x, 0,
+            y, 1, 0,
+            0, 0, 1
+        ));
+    }
+
     get _UNIFORM_VALUE_() {
         return [
             this.xx, this.xy, this.xz,
