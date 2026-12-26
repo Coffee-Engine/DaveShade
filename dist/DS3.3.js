@@ -756,7 +756,7 @@ DaveShade.WebGLModule = class extends DaveShade.Module {
             };
 
             //Size up the render buffer's texture
-            renderBufferInfo.resize(FRAMEBUFFER.width, FRAMEBUFFER.height);
+            renderBufferInfo.resize(FRAMEBUFFER.WIDTH, FRAMEBUFFER.HEIGHT);
             this.GL.texParameteri(this.GL.TEXTURE_2D, this.GL.TEXTURE_MIN_FILTER, this.GL.NEAREST);
             this.GL.texParameteri(this.GL.TEXTURE_2D, this.GL.TEXTURE_MAG_FILTER, this.GL.NEAREST);
 
