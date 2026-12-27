@@ -137,9 +137,9 @@ const triangleBuffers = instance.buffersFromJSON({
     ],
 
     __INDICIES__: [
-        0, 1, 2, 0, 3, 1,      //Front
-        4, 5, 6, 4, 7, 5,      //Back
-        8, 9, 10, 8, 11, 9,    //Left
+        0 , 1 , 2 , 0 , 3 , 1, //Front
+        4 , 5 , 6 , 4 , 7 , 5, //Back
+        8 , 9 , 10, 8 , 11, 9, //Left
         12, 13, 14, 12, 15, 13,//Right
         16, 17, 18, 16, 19, 17,//Bottom
         20, 21, 22, 20, 23, 21 //Top
