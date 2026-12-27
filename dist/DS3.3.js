@@ -27,7 +27,7 @@
 window.DaveShade = {
     MODULES: [],
     INDICE_IDENTIFIER: "__INDICIES__",
-    VERSION: "3.3.1",
+    VERSION: "3.3.2",
 };
 
 //Just some small helpers for custom types
@@ -121,10 +121,14 @@ DaveShade.Module = class {
     cullFace(SIDE) { this.__DEFINE_ERROR("cullFace"); }
 
     renderToCanvas() { this.__DEFINE_ERROR("renderToCanvas"); }
+    
     createFramebuffer(WIDTH, HEIGHT, ATTACHMENTS) { this.__DEFINE_ERROR("createFramebuffer"); }
     useFramebuffer(FRAMEBUFFER) { this.__DEFINE_ERROR("useFramebuffer"); }
     disposeFramebuffer(FRAMEBUFFER) { this.__DEFINE_ERROR("disposeFramebuffer"); }
     resizeFramebuffer(FRAMEBUFFER, WIDTH, HEIGHT) { this.__DEFINE_ERROR("resizeFramebuffer"); }
+
+    getFramebufferTexture(FRAMEBUFFER, ATTACHMENT_ID, NEW_FILTER, MINIMIZE) { this.__DEFINE_ERROR("getFramebufferTexture"); }
+    setFramebufferFilter(FRAMEBUFFER, ATTACHMENT_ID, NEW_FILTER, MINIMIZE) { this.__DEFINE_ERROR("setFramebufferFilter"); }
 
     createTexture(DATA, WIDTH, HEIGHT) { this.__DEFINE_ERROR("createTexture"); }
     createTextureCube() { this.__DEFINE_ERROR("createTextureCube"); }
@@ -314,14 +318,13 @@ DaveShade.Framebuffer = class {
     COLOR_ATTACHMENTS = 0;
     PARENT_MODULE = null;
 
-    use() {
-        this.PARENT_MODULE.useFramebuffer(this);
-    }
-    dispose() {
-        this.PARENT_MODULE.disposeFramebuffer(this);
-    }
-    resize(WIDTH, HEIGHT) {
-        this.PARENT_MODULE.resizeFramebuffer(this, WIDTH, HEIGHT);
+    use() { this.PARENT_MODULE.useFramebuffer(this); }
+    dispose() { this.PARENT_MODULE.disposeFramebuffer(this); }
+    resize(WIDTH, HEIGHT) { this.PARENT_MODULE.resizeFramebuffer(this, WIDTH, HEIGHT); }
+
+    getAttachmentTexture(ID) { this.PARENT_MODULE.getFramebufferTexture(this, ID); }
+    setAttachmentFilter(ID, NEW_FILTER, MINIMIZE) { 
+        this.PARENT_MODULE.setFramebufferFilter(this, ID, NEW_FILTER, MINIMIZE);
     }
 
     constructor(FBO) {
@@ -774,6 +777,7 @@ DaveShade.WebGLModule = class extends DaveShade.Module {
         };
     }
 
+    //Framebuffer management
     useFramebuffer(FRAMEBUFFER) {
         this.GL.bindFramebuffer(this.GL.FRAMEBUFFER, FRAMEBUFFER.FBO);
         //Make sure to use our attachments
@@ -800,6 +804,29 @@ DaveShade.WebGLModule = class extends DaveShade.Module {
         FRAMEBUFFER.HEIGHT = HEIGHT;
     }
 
+    //Framebuffer texture management
+    getFramebufferTexture(FRAMEBUFFER, ATTATCHMENT_ID) {
+        const attachment = FRAMEBUFFER.ATTACHMENTS[ATTATCHMENT_ID];
+        if (attachment && attachment.TEXTURE instanceof WebGLTexture) return attachment.TEXTURE;
+        return null;
+    }
+
+    setFramebufferFilter(FRAMEBUFFER, ATTACHMENT_ID, NEW_FILTER, MINIMIZE) {
+        const attachment = FRAMEBUFFER.ATTACHMENTS[ATTATCHMENT_ID];
+
+        //Make sure we have a valid webGL texture
+        //Then set the filter
+        if (attachment && attachment.TEXTURE instanceof WebGLTexture) {
+            this.GL.bindTexture(this.GL.TEXTURE_2D, attachment.TEXTURE);
+            this.GL.texParameteri(
+                TEXTURE.GL_IDENTIFIER, FILTER
+                (MINIMIZE) ? this.GL.TEXTURE_MIN_FILTER : this.GL.TEXTURE_MAG_FILTER,
+                NEW_FILTER
+            );
+        }
+    }
+
+    //Texture management
     createTexture(DATA, WIDTH, HEIGHT) {
         const texture = this.GL.createTexture();
         this.GL.bindTexture(this.GL.TEXTURE_2D, texture);
@@ -931,8 +958,11 @@ DaveShade.WebGLModule = class extends DaveShade.Module {
 
         this.GL.bindTexture(TEXTURE.GL_IDENTIFIER, TEXTURE.TEXTURE);
 
-        if (MINIMIZE) this.GL.texParameteri(TEXTURE.GL_IDENTIFIER, this.GL.TEXTURE_MIN_FILTER, NEW_FILTER);
-        else this.GL.texParameteri(TEXTURE.GL_IDENTIFIER, this.GL.TEXTURE_MAG_FILTER, NEW_FILTER);
+        this.GL.texParameteri(
+            TEXTURE.GL_IDENTIFIER, 
+            (MINIMIZE) ? this.GL.TEXTURE_MIN_FILTER : this.GL.TEXTURE_MAG_FILTER,
+            NEW_FILTER
+        );
     }
 
     setWrapping(TEXTURE, WRAPPING, DIRECTION) {
