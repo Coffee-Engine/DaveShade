@@ -5,12 +5,14 @@
     const downloadLink = document.createElement("a");
     const scriptType = document.getElementById("scriptType");
     const versionDropdown = document.getElementById("libVersion");
+    const includeBuildInfo = document.getElementById("includeBuildInfo");
     const mainScrawl = document.getElementById("main");
     const optionsDiv = document.getElementById("options");
 
     //For downloading the actual dev file
     async function downloadDevFile(settings) {
         let script = await (await fetch(`../dist/${versionDropdown.value}`)).text();
+        let comboNumber = "0b";
 
         for (let key in settings) {
             if (settings[key]) {
@@ -18,8 +20,13 @@
                 script += `\n//--\\\\  ${url}  //--\\\\\n`;
 
                 script += await (await fetch(url)).text();
+                comboNumber += "1";
             }
+            else comboNumber += "0";
         }
+
+        //Turn comboNumber from binary to hex;
+        comboNumber = Number(comboNumber).toString(16);
         
         let fileType = "js";
         if (scriptType.value == "module") {
@@ -28,9 +35,23 @@
             fileType = "mjs";
         }
 
+        //Finally Add some identfication stuff
+        if (includeBuildInfo.checked) {
+            const buildDate = new Date(Date.now());
+            
+            //Create our build info
+            let buildInfo = `//Built on ${buildDate.getDate()}/${buildDate.getMonth()}/${buildDate.getFullYear()}`;
+            buildInfo += ` at ${buildDate.getHours()}:${buildDate.getMinutes()}:${buildDate.getSeconds()}`;
+            buildInfo += `\n//Built using "${location.href}"`;
+            buildInfo += ` with parameters (${comboNumber})`;
+
+            //Append it before the script
+            script = `${buildInfo}\n\n${script}`;
+        }
+
         //Then download.
         downloadLink.href = `data:text/plain;charset=utf-8,${encodeURIComponent(script.trim())}`;
-        downloadLink.download = `DaveShade_${Date.now()}.${fileType}`;
+        downloadLink.download = `DaveShade_${versionDropdown.value}_${comboNumber}.${fileType}`;
         downloadLink.click();
     }
 
