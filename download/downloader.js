@@ -1,13 +1,16 @@
-{
+//Making this part of the script async
+//So I can be more flexible.
+(async function () {
     //Create and get essential elements
     const downloadLink = document.createElement("a");
     const scriptType = document.getElementById("scriptType");
+    const versionDropdown = document.getElementById("libVersion");
     const mainScrawl = document.getElementById("main");
     const optionsDiv = document.getElementById("options");
 
     //For downloading the actual dev file
     async function downloadDevFile(settings) {
-        let script = await (await fetch(`../dist/DS3.3.js`)).text();
+        let script = await (await fetch(`../dist/${versionDropdown.value}`)).text();
 
         for (let key in settings) {
             if (settings[key]) {
@@ -31,37 +34,50 @@
         downloadLink.click();
     }
 
-    //For building the form that is used to determine modules or addons for the install.
-    fetch("form.json").then(res => res.text()).then(text => {
-        const json = JSON.parse(text);
+    //Get form data for when we build the form
+    const versionJSON = JSON.parse(await (await fetch("versions.json")).text());
+    const formJSON = JSON.parse(await (await fetch("form.json")).text());
 
-        //Just barren for now until we have some modules in the future
-        const options = {};
+    //You may ask "Hey alex? Why use (i in arr) instead of (i = 0; i<versionJSON etc. etc)?"
+    //Because we don't have to worry about speed. This is a list generation that happens once
+    //and it looks nicer, also add versions
+    for (let i in versionJSON) {
+        const version = document.createElement("option");
 
-        for (let i in json) {
-            const [name, file, defaultValue] = json[i];
-            options[file] = defaultValue || false;
+        //Set the values, and add it to the dropdown
+        version.innerText = versionJSON[i][0];
+        version.value = versionJSON[i][1];
+        versionDropdown.appendChild(version);
 
-            //Get the two elements created
-            const nameP = document.createElement("p");
-            const checkbox = document.createElement("input");
+        //Set to the version that has true
+        if (versionJSON[i][2] === true) versionDropdown.value = version.value;
+    }
 
-            nameP.innerText = name;
+    //Add the options from the form JSON
+    const selectedOptions = {};
+    for (let i in formJSON) {
+        const [name, file, defaultValue] = formJSON[i];
+        selectedOptions[file] = defaultValue || false;
 
-            checkbox.type = "checkbox";
-            checkbox.checked = defaultValue || false;
+        //Get the two elements created
+        const nameP = document.createElement("p");
+        const checkbox = document.createElement("input");
 
-            optionsDiv.appendChild(nameP);
-            optionsDiv.appendChild(checkbox);
+        nameP.innerText = name;
 
-            //Add functionality
-            checkbox.onchange = () => { options[file] = checkbox.checked; }
-        }
+        checkbox.type = "checkbox";
+        checkbox.checked = defaultValue || false;
 
-        //Setup the download button
-        const downloadButton = document.createElement("button");
-        downloadButton.innerText = "Download";
-        downloadButton.onclick = () => downloadDevFile(options);
-        mainScrawl.appendChild(downloadButton);
-    })
-}
+        optionsDiv.appendChild(nameP);
+        optionsDiv.appendChild(checkbox);
+
+        //Add functionality
+        checkbox.onchange = () => { selectedOptions[file] = checkbox.checked; }
+    }
+
+    //Finally setup the download button
+    const downloadButton = document.createElement("button");
+    downloadButton.innerText = "Download";
+    downloadButton.onclick = () => downloadDevFile(selectedOptions);
+    mainScrawl.appendChild(downloadButton);
+})();
