@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blending</title>
+    <link rel="stylesheet" href="../samplePage.css"></link>
+</head>
+<body>
+    <canvas id="canvas" width="480" height="360"></canvas>
+    <div class="info">
+        <p>
+            This demo shows off Framebuffers, you may see the wobbly triangle. 
+            This renders the main triangle to a framebuffer before it is rendered to the screen
+            with a shader that makes it wobbly!
+        </p>
+        <p>You can find the source code <a href="main.js">here</a>!</p>
+    </div>
+    <script src="../../dist/DS3.3.js"></script> <!-- Replace this with wherever your DaveShade distribution is-->
+    <script src="main.js"></script>
+</body>
+</html>

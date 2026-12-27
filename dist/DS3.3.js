@@ -322,7 +322,7 @@ DaveShade.Framebuffer = class {
     dispose() { this.PARENT_MODULE.disposeFramebuffer(this); }
     resize(WIDTH, HEIGHT) { this.PARENT_MODULE.resizeFramebuffer(this, WIDTH, HEIGHT); }
 
-    getAttachmentTexture(ID) { this.PARENT_MODULE.getFramebufferTexture(this, ID); }
+    getAttachmentTexture(ID) { return this.PARENT_MODULE.getFramebufferTexture(this, ID); }
     setAttachmentFilter(ID, NEW_FILTER, MINIMIZE) { 
         this.PARENT_MODULE.setFramebufferFilter(this, ID, NEW_FILTER, MINIMIZE);
     }
