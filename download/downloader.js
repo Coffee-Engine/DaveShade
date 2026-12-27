@@ -38,12 +38,17 @@
         //Finally Add some identfication stuff
         if (includeBuildInfo.checked) {
             const buildDate = new Date(Date.now());
+
+            //Format hour minute second because my OCD is killing me.
+            let timestamp = ((buildDate.getHours() < 10) ? "0" : "") + buildDate.getHours();
+            timestamp += `:${((buildDate.getMinutes() < 10) ? "0" : "") + buildDate.getMinutes()}`
+            timestamp += `:${((buildDate.getSeconds() < 10) ? "0" : "") + buildDate.getSeconds()}`
             
             //Create our build info
             let buildInfo = `//Built on ${buildDate.getDate()}/${buildDate.getMonth()}/${buildDate.getFullYear()}`;
-            buildInfo += ` at ${buildDate.getHours()}:${buildDate.getMinutes()}:${buildDate.getSeconds()}`;
+            buildInfo += ` at ${timestamp}`;
             buildInfo += `\n//Built using "${location.href}"`;
-            buildInfo += ` with parameters (${comboNumber})`;
+            buildInfo += ` with parameters (0b${comboNumber})`;
 
             //Append it before the script
             script = `${buildInfo}\n\n${script}`;
