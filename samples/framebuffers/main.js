@@ -22,6 +22,12 @@ const screenQuad = instance.buffersFromJSON({
         1, 0,
         0, 1,
         1, 1
+    ],
+
+    //Using indicies here just for code size.
+    __INDICIES__: [
+        0, 1, 2,
+        1, 2, 3
     ]
 });
 
@@ -31,7 +37,6 @@ attribute mediump vec4 a_position;
 attribute mediump vec2 a_texcoord;
 
 varying mediump vec2 v_texcoord;
-
 uniform sampler2D u_texture;
 
 //Pass the texture and position coordinates in like normal.
@@ -41,33 +46,49 @@ void vertex() {
 }
 
 void fragment() {
-    gl_FragColor = texture2D(u_texture, v_texcoord);
+    //Offset v_texcoord by it's position and time
+    mediump vec2 finalCoord = v_texcoord;
+
+    finalCoord.x += sin(v_texcoord.y * 15.0) * 0.01;
+    finalCoord.y += cos(v_texcoord.x * 15.0) * 0.01;
+
+    gl_FragColor = texture2D(u_texture, finalCoord);
+    //gl_FragColor = vec4(finalCoord, 0, 1);
 }
 `);
 
 //Then of course we set up the triangle like normal
 const colourShader = instance.createShader(`
 attribute mediump vec4 a_position;
+attribute mediump vec3 a_colour;
+
+varying mediump vec3 v_colour;
 
 uniform mediump vec2 u_offset;
-uniform mediump vec4 u_color;
 
 //These are what you expect by now
 void vertex() {
     gl_Position = a_position + vec4(u_offset, 0, 0);
+    v_colour = a_colour;
 }
 
 void fragment() {
-    gl_FragColor = u_color;
+    //Use multiplicative blending
+    gl_FragColor = vec4(v_colour, 1);
 }
 `);
 
 const triangleBuffers = instance.buffersFromJSON({
 	a_position: [
-		0,0.5,0,1,
-		0.5,-0.5,0,1,
+	     0  , 0.5,0,1,
+		 0.5,-0.5,0,1,
 		-0.5,-0.5,0,1
-	]
+	],
+    a_colour: [
+        1,1,0,
+        0,1,1,
+        1,0,1
+    ]
 });
 
 //Turn on blending
@@ -80,21 +101,27 @@ const loop = () => {
     //Move rendering over to the framebuffer
     framebuffer.use();
 
-    //Draw our triangles
+    //Framebuffers don't clear automatically so we need to clear it
+    instance.clear(instance.CLEAR_TARGET.COLOR);
+
+    //Draw our triangle moving around in a loop
     colourShader.setBuffers(triangleBuffers);
-    colourShader.setUniforms({
-        u_offset: [Math.sin(now) * 0.5, 0],
-        u_color: [1, 0, 0, 1]
-    });
+    colourShader.setUniform("u_offset", [
+        Math.sin(now * 2) * 0.5,
+        Math.sin(now) * 0.5
+    ]);
     colourShader.drawFromBuffers(3);
 
     //Then move back to our canvas
     instance.renderToCanvas();
 
+    //And render the quad using our framebuffer and shader!
     postShader.setBuffers(screenQuad);
     postShader.setUniforms({
-        u_texture: framebuffer.getAttachmentTexture(0),
-    })
+        u_texture: framebuffer.getAttachmentTexture(0)
+    });
+    
+    postShader.drawFromBuffers(6);
     
     requestAnimationFrame(loop);
 }
