@@ -127,7 +127,7 @@ DaveShade.Module = class {
     disposeFramebuffer(FRAMEBUFFER) { this.__DEFINE_ERROR("disposeFramebuffer"); }
     resizeFramebuffer(FRAMEBUFFER, WIDTH, HEIGHT) { this.__DEFINE_ERROR("resizeFramebuffer"); }
 
-    getFramebufferTexture(FRAMEBUFFER, ATTACHMENT_ID, NEW_FILTER, MINIMIZE) { this.__DEFINE_ERROR("getFramebufferTexture"); }
+    getFramebufferTexture(FRAMEBUFFER, ATTACHMENT_ID) { this.__DEFINE_ERROR("getFramebufferTexture"); }
     setFramebufferFilter(FRAMEBUFFER, ATTACHMENT_ID, NEW_FILTER, MINIMIZE) { this.__DEFINE_ERROR("setFramebufferFilter"); }
 
     createTexture(DATA, WIDTH, HEIGHT) { this.__DEFINE_ERROR("createTexture"); }
