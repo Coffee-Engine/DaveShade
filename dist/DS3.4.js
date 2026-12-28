@@ -27,7 +27,7 @@
 window.DaveShade = {
     MODULES: [],
     INDICE_IDENTIFIER: "__INDICIES__",
-    VERSION: "3.3.2",
+    VERSION: "3.4β",
 };
 
 //Just some small helpers for custom types
@@ -111,7 +111,9 @@ DaveShade.Module = class {
     _BUFFER_ID = 0;
     __DEFINE_ERROR(MSG) { console.error(`"${MSG}" is not defined in module ${this.TYPE}!`); }
 
-    createShader(VERTEX, FRAGMENT) { this.__DEFINE_ERROR("createShader"); }
+    ASTToNativeLanguage(AST) {}
+    
+    createNativeShader(VERTEX, FRAGMENT) { this.__DEFINE_ERROR("createNativeShader"); }
     disposeShader(SHADER) { this.__DEFINE_ERROR("disposeShader"); }
     useProgram(PROGRAM) { this.__DEFINE_ERROR("useProgram"); }
     setUniform(SHADER, UNIFORM, VALUE, NO_SET_PROGRAM) { this.__DEFINE_ERROR("setUniform"); }
@@ -170,16 +172,23 @@ DaveShade.Module = class {
     setupTextureReader(CANVAS, SETTINGS) { console.warn(`${this.TYPE} doesn't have a "setupTextureReader" function. Does it exist?`); }
     readTexture(TEXTURE, X, Y, W, H) { console.warn(`${this.TYPE}'s "readTexture", function is not defined. Does it exist?`); }
 
-    async shaderFromURL(VERTEX, FRAGMENT) {
-        if (VERTEX && FRAGMENT) {
+    //For creating non native shaders using DSL
+    createShader(DSL) { return this.createNativeShader(this.ASTToNativeLanguage(DSL)); }
+
+    async shaderFromURL(VERTEX, FRAGMENT, NATIVE) {
+        //Get the function to use, whether or not we are native
+        const func = (NATIVE) ? this.createNativeShader : this.createShader;
+        
+        //For multi file shaders
+        if (VERTEX && FRAGMENT && NATIVE) {
             const fetchedVertex = await fetch(VERTEX).then(result => result.text());
             const fetchedFragment = await fetch(FRAGMENT).then(result => result.text());
-            return this.createShader(fetchedVertex, fetchedFragment);
+            return func(fetchedVertex, fetchedFragment);
         }
 
-        //For single file shaders
+        //For single file shaders (or DSL shaders which use one file)
         const fetched = await fetch(VERTEX).then(result => result.text());
-        return this.createShader(fetched);
+        return func(fetched);
     }
 
     textureFromURL(url) {
@@ -512,7 +521,7 @@ DaveShade.WebGLModule = class extends DaveShade.Module {
         });
     }
 
-    createShader(VERTEX, FRAGMENT) {
+    createNativeShader(VERTEX, FRAGMENT) {
         if (!VERTEX && !FRAGMENT) {
             console.error("Missing VERTEX and FRAGMENT when making shader.");
             return;
@@ -1355,7 +1364,7 @@ DaveShade.WebGLModule = class extends DaveShade.Module {
 
     setupTextureReader(CANVAS, SETTINGS) {
         //? create stuff required to render these temporary textures
-        this.TEXTURE_READING_SHADER = this.createShader(
+        this.TEXTURE_READING_SHADER = this.createNativeShader(
             `precision highp float;
         attribute vec4 a_position;
         attribute vec2 a_texcoord;
