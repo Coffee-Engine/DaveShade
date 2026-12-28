@@ -183,12 +183,12 @@ DaveShade.Module = class {
         if (VERTEX && FRAGMENT && NATIVE) {
             const fetchedVertex = await fetch(VERTEX).then(result => result.text());
             const fetchedFragment = await fetch(FRAGMENT).then(result => result.text());
-            return func(fetchedVertex, fetchedFragment);
+            return func.call(this, fetchedVertex, fetchedFragment);
         }
 
         //For single file shaders (or DSL shaders which use one file)
         const fetched = await fetch(VERTEX).then(result => result.text());
-        return func(fetched);
+        return func.call(this, fetched);
     }
 
     textureFromURL(url) {
