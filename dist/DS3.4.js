@@ -1445,7 +1445,14 @@ DaveShade.WebGLModule = class extends DaveShade.Module {
 
 DaveShade.MODULES.push(DaveShade.WebGLModule);
 
-//Finally we are back where we started.
+/**
+ * Creates a module instance with the supplied canvas and settings
+ * @constructor
+ * @param {HTMLCanvasElement} CANVAS - The canvas to use DaveShade on.
+ * @param {Object} [SETTINGS] - The settings passed into the rendering module.
+ * @param {String} [WANTED_MODULE] - The desired module if a specific one is needed.
+ * @returns {DaveShade.Module} - The module that was requested
+ */
 DaveShade.createInstance = (CANVAS, SETTINGS, WANTED_MODULE) => {
     //Try to find the wanted module
     if (WANTED_MODULE) {
@@ -1486,7 +1493,15 @@ DaveShade.createInstance = (CANVAS, SETTINGS, WANTED_MODULE) => {
     console.error("No module is supported!");
 };
 
-//A GLSL helper function
+/**
+ * Finds a function within GLSL (DEPRECATED)
+ * @deprecated
+ * @constructor
+ * @param {String} glsl - The glsl code that will be searched
+ * @param {String} [func] - The name of the function
+ * @param {String} [type] - The type of the function
+ * @returns {String} - The code for the found function
+ */
 DaveShade.findFunctionInGLSL = (glsl, func, type) => {
     type = type || "void";
     func = func || "func";
